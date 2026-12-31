@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 
 app = Flask(__name__)
 
@@ -9,6 +9,13 @@ def list_rooms():
 @app.route("/classes")
 def list_classes():
     return classes
+
+@app.route("/classes", methods=["POST"])
+def add_class():
+    new_class = request.json
+    new_class["id"] = max((item["id"] for item in classes), default=0) + 1
+    classes.append(new_class)
+    return new_class, 201
 
 @app.route("/health")
 def health():
