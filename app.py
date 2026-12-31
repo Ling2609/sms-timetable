@@ -2,6 +2,16 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
+def overlaps(start_a, end_a, start_b, end_b):
+    return start_a < end_b and start_b < end_a
+
+def find_room_clash(new_class):
+    for existing_class in classes:
+        if existing_class["room"] == new_class["room"] and existing_class["day"] == new_class["day"]:
+            if overlaps(existing_class["start"], existing_class["end"], new_class["start"], new_class["end"]):
+                return existing_class
+    return None
+
 @app.route("/rooms")
 def list_rooms():
     return rooms
@@ -13,7 +23,10 @@ def list_classes():
 @app.route("/classes", methods=["POST"])
 def add_class():
     new_class = request.json
-    new_class["id"] = max((item["id"] for item in classes), default=0) + 1
+    new_class["id"] = max((existing_class["id"] for existing_class in classes), default=0) + 1
+    clash = find_room_clash(new_class)
+    if clash:
+        return {"error": f"Room {clash['room']} is taken by {clash['subject']} ({clash['lecturer']}) from {clash['start']} to {clash['end']}."}, 409
     classes.append(new_class)
     return new_class, 201
 
