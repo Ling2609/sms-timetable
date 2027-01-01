@@ -3,6 +3,8 @@ from flask import Flask, request
 app = Flask(__name__)
 
 BREAK_MINUTES = 15
+OPENING_TIME = "08:00"
+CLOSING_TIME = "18:00"
 
 # Clash rules
 def to_minutes(time):
@@ -26,6 +28,11 @@ def find_clash(new_class, field):
             return existing_class
     return None
 
+def find_room(name):
+    for room in rooms:
+        if room["name"] == name:
+            return room
+    return None
 
 # Pages
 @app.route("/health")
@@ -45,6 +52,11 @@ def add_class():
     new_class = request.json
     new_class["id"] = max((existing_class["id"] for existing_class in classes), default=0) + 1
 
+    # Check if the room exists
+    room = find_room(new_class["room"])
+    if room is None:
+        return {"error": f"Room {new_class['room']} does not exist."}, 400
+
     # Rule 1: a lecturer can't teach two classes at once
     clash = find_clash(new_class, "lecturer")
     if clash:
@@ -59,6 +71,18 @@ def add_class():
     clash = find_clash(new_class, "group")
     if clash:
         return {"error": f"Group {clash['group']} already has {clash['subject']} from {clash['start']} to {clash['end']}. A {BREAK_MINUTES} minute break is needed."}, 409
+        
+    # Rule 4: Check if the group fits in the room
+    if new_class["size"] > room["capacity"]:
+        return {"error": f"Group {new_class['group']} has {new_class['size']} people, but room {new_class['room']} only has {room['capacity']} seats."}, 400
+
+    # Rule 5: the room must be the right type
+    if new_class["room_type"] != room["type"]:
+        return {"error": f"Room {room['name']} is a {room['type']}, but this class needs a {new_class['room_type']}."}, 400
+    
+    # Rule 6: classes must be within opening hours
+    if new_class["start"] < OPENING_TIME or new_class["end"] > CLOSING_TIME:
+        return {"error": f"Classes must be between {OPENING_TIME} and {CLOSING_TIME}."}, 400
 
     # No clash, so save it
     classes.append(new_class)
