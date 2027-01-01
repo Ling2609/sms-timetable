@@ -1,6 +1,6 @@
 from data import rooms, classes
 
-BREAK_MINUTES = 15
+BREAK_MINUTES = 0
 OPENING_TIME = "08:00"
 CLOSING_TIME = "18:00"
 
