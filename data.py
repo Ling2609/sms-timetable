@@ -1,0 +1,20 @@
+rooms = [
+    {"name": "B-04-01", "capacity": 30, "type": "classroom"},
+    {"name": "B-04-02", "capacity": 40, "type": "classroom"},
+    {"name": "L-03-01", "capacity": 30, "type": "lab"},
+    {"name": "L-03-02", "capacity": 35, "type": "lab"},
+    {"name": "A-01-01", "capacity": 120, "type": "auditorium"},
+]
+
+classes = [
+    {"id": 1, "subject": "DevOps", "lecturer": "Dr Tan", "room": "B-04-01", "room_type": "classroom", "group": "SE-01", "size": 28, "day": "Monday", "start": "09:00", "end": "11:00"},
+    {"id": 2, "subject": "Database Systems", "lecturer": "Ms Lee", "room": "B-04-01", "room_type": "classroom", "group": "IT-01", "size": 25, "day": "Monday", "start": "11:15", "end": "13:15"},
+    {"id": 3, "subject": "Web Development", "lecturer": "Mr Kumar", "room": "L-03-01", "room_type": "lab", "group": "SE-01", "size": 28, "day": "Monday", "start": "11:30", "end": "13:30"},
+    {"id": 4, "subject": "Networking", "lecturer": "Mr Kumar", "room": "L-03-02", "room_type": "lab", "group": "CS-01", "size": 35, "day": "Tuesday", "start": "08:00", "end": "10:00"},
+    {"id": 5, "subject": "Software Testing", "lecturer": "Dr Aisha", "room": "B-04-02", "room_type": "classroom", "group": "CS-01", "size": 35, "day": "Tuesday", "start": "10:30", "end": "12:30"},
+    {"id": 6, "subject": "Business Statistics", "lecturer": "Dr Aisha", "room": "A-01-01", "room_type": "auditorium", "group": "BM-01", "size": 90, "day": "Wednesday", "start": "09:00", "end": "11:00"},
+    {"id": 7, "subject": "Cloud Computing", "lecturer": "Dr Tan", "room": "L-03-01", "room_type": "lab", "group": "IT-01", "size": 25, "day": "Wednesday", "start": "14:00", "end": "16:00"},
+    {"id": 8, "subject": "Project Management", "lecturer": "Ms Lee", "room": "B-04-02", "room_type": "classroom", "group": "SE-01", "size": 28, "day": "Thursday", "start": "10:00", "end": "12:00"},
+    {"id": 9, "subject": "Mobile Apps", "lecturer": "Mr Kumar", "room": "L-03-02", "room_type": "lab", "group": "SE-01", "size": 28, "day": "Thursday", "start": "13:00", "end": "15:00"},
+    {"id": 10, "subject": "Information Security", "lecturer": "Dr Tan", "room": "B-04-01", "room_type": "classroom", "group": "IT-01", "size": 25, "day": "Friday", "start": "16:00", "end": "18:00"},
+]
