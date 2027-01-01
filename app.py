@@ -19,6 +19,8 @@ def find_clash(new_class, field):
     new_end = to_minutes(new_class["end"]) + BREAK_MINUTES
 
     for existing_class in classes:
+        if existing_class["id"] == new_class["id"]:
+            continue        
         same_day = existing_class["day"] == new_class["day"]
         same_field = existing_class[field] == new_class[field]
         start = to_minutes(existing_class["start"])
@@ -100,6 +102,18 @@ def delete_class(class_id):
         if cls["id"] == class_id:
             classes.remove(cls)
             return {"message": f"Deleted {cls['subject']}."}
+    return {"error": f"Class {class_id} does not exist."}, 404
+
+@app.route("/classes/<int:class_id>", methods=["PUT"])
+def edit_class(class_id):
+    for cls in classes:
+        if cls["id"] == class_id:
+            new_class = {**cls, **request.json, "id": class_id}
+            problem = check_rules(new_class)
+            if problem:
+                return problem
+            cls.update(new_class)
+            return {"message": f"Updated {new_class['subject']}."}
     return {"error": f"Class {class_id} does not exist."}, 404
 
 rooms = [
