@@ -88,6 +88,14 @@ def add_class():
     classes.append(new_class)
     return new_class, 201
 
+@app.route("/classes/<int:class_id>", methods=["DELETE"])
+def delete_class(class_id):
+    for cls in classes:
+        if cls["id"] == class_id:
+            classes.remove(cls)
+            return {"message": f"Deleted {cls['subject']}."}
+    return {"error": f"Class {class_id} does not exist."}, 404
+
 rooms = [
     {"name": "B-04-01", "capacity": 30, "type": "classroom"},
     {"name": "B-04-02", "capacity": 40, "type": "classroom"},
