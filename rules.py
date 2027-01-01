@@ -40,6 +40,10 @@ def check_rules(new_class):
     if room is None:
         return {"error": f"Room {new_class['room']} does not exist."}, 400
     
+    # A class must end after it starts
+    if to_minutes(new_class["start"]) >= to_minutes(new_class["end"]):
+        return {"error": "The end time must be after the start time."}, 400
+    
     # Rule 1: a lecturer can't teach two classes at once
     clash = find_clash(new_class, "lecturer")
     if clash:
