@@ -1,29 +1,36 @@
 from flask import Flask, request
 
 app = Flask(__name__)
-    
+
 BREAK_MINUTES = 15
+
+# Clash rules
+def to_minutes(time):
+    hours, minutes = time.split(":")
+    return int(hours) * 60 + int(minutes)
 
 def overlaps(start_a, end_a, start_b, end_b):
     return start_a < end_b and start_b < end_a
 
-def find_room_clash(new_class):
+def find_clash(new_class, field):
+    new_start = to_minutes(new_class["start"])
+    new_end = to_minutes(new_class["end"]) + BREAK_MINUTES
+
     for existing_class in classes:
-        if existing_class["room"] == new_class["room"] and existing_class["day"] == new_class["day"]:
-            if overlaps(to_minutes(existing_class["start"]), to_minutes(existing_class["end"]) + BREAK_MINUTES, to_minutes(new_class["start"]), to_minutes(new_class["end"]) + BREAK_MINUTES):
-                return existing_class
+        same_day = existing_class["day"] == new_class["day"]
+        same_field = existing_class[field] == new_class[field]
+        start = to_minutes(existing_class["start"])
+        end = to_minutes(existing_class["end"]) + BREAK_MINUTES
+
+        if same_day and same_field and overlaps(start, end, new_start, new_end):
+            return existing_class
     return None
 
-def find_lecturer_clash(new_class):
-    for existing_class in classes:
-        if existing_class["lecturer"] == new_class["lecturer"] and existing_class["day"] == new_class["day"]:
-            if overlaps(to_minutes(existing_class["start"]), to_minutes(existing_class["end"]) + BREAK_MINUTES, to_minutes(new_class["start"]), to_minutes(new_class["end"]) + BREAK_MINUTES):
-                return existing_class
-    return None
 
-def to_minutes(time):
-    hours, minutes = time.split(":")
-    return int(hours) * 60 + int(minutes)
+# Pages
+@app.route("/health")
+def health():
+    return "ok"
 
 @app.route("/rooms")
 def list_rooms():
@@ -37,18 +44,25 @@ def list_classes():
 def add_class():
     new_class = request.json
     new_class["id"] = max((existing_class["id"] for existing_class in classes), default=0) + 1
-    lecturer_clash = find_lecturer_clash(new_class)
-    if lecturer_clash:
-        return {"error": f"Lecturer {lecturer_clash['lecturer']} is teaching {lecturer_clash['subject']} ({lecturer_clash['room']}) from {lecturer_clash['start']} to {lecturer_clash['end']}."}, 409
-    room_clash = find_room_clash(new_class)
-    if room_clash:
-        return {"error": f"Room {room_clash['room']} is taken by {room_clash['subject']} ({room_clash['lecturer']}) from {room_clash['start']} to {room_clash['end']}."}, 409
+
+    # Rule 1: a lecturer can't teach two classes at once
+    clash = find_clash(new_class, "lecturer")
+    if clash:
+        return {"error": f"{clash['lecturer']} is already teaching {clash['subject']} from {clash['start']} to {clash['end']}. A {BREAK_MINUTES} minute break is needed."}, 409
+
+    # Rule 2: a room can't have two classes at once
+    clash = find_clash(new_class, "room")
+    if clash:
+        return {"error": f"Room {clash['room']} is taken by {clash['subject']} ({clash['lecturer']}) from {clash['start']} to {clash['end']}. A {BREAK_MINUTES} minute break is needed."}, 409
+
+    # Rule 3: a student group can't have two classes at once
+    clash = find_clash(new_class, "group")
+    if clash:
+        return {"error": f"Group {clash['group']} already has {clash['subject']} from {clash['start']} to {clash['end']}. A {BREAK_MINUTES} minute break is needed."}, 409
+
+    # No clash, so save it
     classes.append(new_class)
     return new_class, 201
-
-@app.route("/health")
-def health():
-    return "ok"
 
 rooms = [
     {"name": "B-04-01", "capacity": 30, "type": "classroom"},
